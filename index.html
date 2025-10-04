@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Email Spam Classifier</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #f5f7fa;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: #fff;
+      padding: 2.5rem 2rem 2rem 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 32px rgba(0,0,0,0.10), 0 1.5px 6px rgba(0,0,0,0.08);
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      margin-top: 0;
+      margin-bottom: 1.2rem;
+      font-size: 2rem;
+      font-weight: 600;
+      color: #222;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+    .math-box {
+      background: #f0f4fa;
+      border-left: 4px solid #3b82f6;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+      font-family: 'Consolas', 'Menlo', monospace;
+      font-size: 1rem;
+      color: #222;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-size: 1rem;
+      resize: vertical;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+      outline: none;
+      background: #f9fafb;
+    }
+    textarea:focus {
+      border-color: #3b82f6;
+      background: #fff;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.7rem;
+      margin-bottom: 1.2rem;
+      width: 100%;
+      justify-content: center;
+    }
+    button {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(59,130,246,0.07);
+      transition: background 0.18s;
+    }
+    button:hover, button:focus {
+      background: #2563eb;
+    }
+    .result-box {
+      margin-top: 1.2rem;
+      min-height: 2.2rem;
+      width: 100%;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 0.7rem 0;
+      letter-spacing: 0.2px;
+      transition: background 0.2s, color 0.2s;
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      display: none;
+    }
+    .result-spam {
+      color: #dc2626;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .result-ham {
+      color: #16a34a;
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    @media (max-width: 500px) {
+      .container {
+        padding: 1.2rem 0.5rem 1.5rem 0.5rem;
+        max-width: 98vw;
+      }
+      .math-box {
+        font-size: 0.97rem;
+        padding: 0.7rem 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Email Spam Classifier</h1>
+    <div class="math-box">
+      <strong>Bayes' Theorem for Spam Classification</strong><br>
+      <span style="font-size:0.97em; color:#555;">
+        <strong>P(Spam | Email) = [P(Email | Spam) × P(Spam)] / P(Email)</strong><br>
+        <br>
+        - P(Spam | Email): Probability the email is spam given its content.<br>
+        - P(Email | Spam): Probability of seeing this email if it is spam.<br>
+        - P(Spam): Prior probability of spam.<br>
+        - P(Email): Probability of seeing this email.<br>
+        <br>
+        If <strong>P(Spam | Email) &gt; P(Ham | Email)</strong> → classify as <span style="color:#dc2626;">Spam</span>.<br>
+        Else → <span style="color:#16a34a;">Ham</span>.<br>
+        <br>
+        <a href="https://en.wikipedia.org/wiki/Bayes%27_theorem" target="_blank" style="color:#2563eb;text-decoration:underline;">Reference: Bayes' Theorem – Wikipedia</a>
+      </span>
+    </div>
+    <div class="btn-row">
+      <button type="button" id="example-spam">Example Spam Email</button>
+      <button type="button" id="example-ham">Example Ham Email</button>
+    </div>
+    <textarea id="email-input" placeholder="Paste or type your email here..."></textarea>
+    <button type="button" id="check-btn" style="width:100%;margin-top:0.2rem;">Check Email</button>
+    <div id="result" class="result-box"></div>
+  </div>
+  <script>
+    // Spam keywords (case-insensitive)
+    const spamKeywords = [
+      "free", "win", "prize", "offer", "lottery", "urgent"
+    ];
+
+    // Example spam emails (array)
+    const exampleSpamList = [
+      "Congratulations! You have been selected to win a FREE prize. Click this urgent offer to claim your lottery winnings now!",
+      "Dear user, You have WON a lottery! Claim your free offer by replying to this urgent message.",
+      "URGENT: You are the lucky winner of our exclusive prize. Don't miss this free offer!",
+      "Win a brand new car! This limited-time offer is for lottery participants only.",
+      "You have a chance to win a free vacation. Respond to this urgent email to claim your prize!",
+      "Special offer: Get a free gift card if you reply now. This is not a drill, it's urgent!",
+      "Lottery results: You are the winner! Click to claim your prize and enjoy your free offer.",
+      "Congratulations! You have won a prize in our lottery. Act now to receive your free offer.",
+      "Urgent! You have been selected for a special prize. Win big with this exclusive offer.",
+      "Claim your free prize now! This urgent offer expires soon. Don't miss your chance to win!"
+    ];
+    // Example ham emails (array)
+    const exampleHamList = [
+      "Hi team,\n\nPlease find attached the meeting agenda for tomorrow. Let me know if you have any questions.\n\nBest regards,\nAlex",
+      "Dear John,\n\nThank you for your email. I will get back to you with the details by tomorrow.\n\nRegards,\nPriya",
+      "Hello,\n\nYour order has been shipped and will arrive soon. Thank you for shopping with us!\n\nCustomer Service",
+      "Hi,\n\nJust a reminder about our lunch meeting at 1 PM today. See you soon!\n\nBest,\nSam",
+      "Dear Student,\n\nYour assignment has been graded. Please check the portal for feedback.\n\nProfessor Lee",
+      "Hello,\n\nCan you please review the attached document and let me know your thoughts?\n\nThanks,\nRavi",
+      "Hi Mom,\n\nI reached safely. Will call you in the evening.\n\nLove,\nAnjali",
+      "Dear Customer,\n\nYour subscription has been renewed successfully.\n\nThank you!",
+      "Hi,\n\nLooking forward to our call tomorrow. Let me know if you need to reschedule.\n\nCheers,\nMaya",
+      "Hello,\n\nPlease find the invoice attached for your recent purchase.\n\nBest regards,\nAccounts Team"
+    ];
+
+    const emailInput = document.getElementById('email-input');
+    const resultBox = document.getElementById('result');
+    const checkBtn = document.getElementById('check-btn');
+    const exampleSpamBtn = document.getElementById('example-spam');
+    const exampleHamBtn = document.getElementById('example-ham');
+
+    // Insert random example spam
+    exampleSpamBtn.addEventListener('click', () => {
+      // Pick a random spam email each time
+      const randomIndex = Math.floor(Math.random() * exampleSpamList.length);
+      emailInput.value = exampleSpamList[randomIndex];
+      resultBox.style.display = 'none';
+    });
+
+    // Insert random example ham
+    exampleHamBtn.addEventListener('click', () => {
+      const randomIndex = Math.floor(Math.random() * exampleHamList.length);
+      emailInput.value = exampleHamList[randomIndex];
+      resultBox.style.display = 'none';
+    });
+
+    // Enhanced classification logic with extra rules
+    function classifyEmail(text) {
+      let spamScore = 0;
+      const lowerText = text.toLowerCase();
+      // Keyword check
+      for (const keyword of spamKeywords) {
+        if (lowerText.includes(keyword)) {
+          spamScore++;
+        }
+      }
+      // Extra rules
+      // 1. Many links
+      const linkCount = (text.match(/https?:\/\//gi) || []).length;
+      if (linkCount >= 2) spamScore++;
+      // 2. Excessive ALL CAPS (more than 30% of letters are uppercase)
+      const letters = text.replace(/[^a-zA-Z]/g, '');
+      const upper = (text.match(/[A-Z]/g) || []).length;
+      if (letters.length > 0 && upper / letters.length > 0.3) spamScore++;
+      // 3. Many exclamation marks (5 or more)
+      const exclam = (text.match(/!/g) || []).length;
+      if (exclam >= 5) spamScore++;
+      // 4. Suspicious phrases
+      const suspiciousPhrases = [
+        "act now", "click here", "limited time", "exclusive deal", "risk free", "guaranteed", "no obligation", "winner", "selected", "urgent response"
+      ];
+      for (const phrase of suspiciousPhrases) {
+        if (lowerText.includes(phrase)) {
+          spamScore++;
+        }
+      }
+      // 5. Too short or too long
+      if (text.length < 30 || text.length > 1000) spamScore++;
+      // 6. Too many special characters (over 10% of chars)
+      const specials = (text.match(/[^\w\s]/g) || []).length;
+      if (text.length > 0 && specials / text.length > 0.1) spamScore++;
+      return spamScore > 0 ? 'spam' : 'ham';
+    }
+
+    // Show result
+    function showResult(type) {
+      resultBox.style.display = 'block';
+      if (type === 'spam') {
+        resultBox.textContent = 'Spam Email';
+        resultBox.className = 'result-box result-spam';
+      } else {
+        resultBox.textContent = 'Needed Email (Ham)';
+        resultBox.className = 'result-box result-ham';
+      }
+    }
+
+    // Button click handler
+    checkBtn.addEventListener('click', () => {
+      const text = emailInput.value.trim();
+      if (text.length === 0) {
+        resultBox.style.display = 'block';
+        resultBox.textContent = 'Please enter or paste an email to check.';
+        resultBox.className = 'result-box';
+        return;
+      }
+      const result = classifyEmail(text);
+      showResult(result);
+    });
+
+    // Allow pressing Enter+Ctrl to check
+    emailInput.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        checkBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>

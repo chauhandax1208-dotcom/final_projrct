@@ -1,0 +1,115 @@
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #f5f7fa;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.container {
+  background: #fff;
+  padding: 2.5rem 2rem 2rem 2rem;
+  border-radius: 16px;
+  box-shadow: 0 6px 32px rgba(0,0,0,0.10), 0 1.5px 6px rgba(0,0,0,0.08);
+  max-width: 420px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+h1 {
+  margin-top: 0;
+  margin-bottom: 1.2rem;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #222;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+.math-box {
+  background: #f0f4fa;
+  border-left: 4px solid #3b82f6;
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.5rem;
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 1rem;
+  color: #222;
+  width: 100%;
+  box-sizing: border-box;
+}
+textarea {
+  width: 100%;
+  min-height: 110px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 1rem;
+  resize: vertical;
+  margin-bottom: 1rem;
+  transition: border-color 0.2s;
+  outline: none;
+  background: #f9fafb;
+}
+textarea:focus {
+  border-color: #3b82f6;
+  background: #fff;
+}
+.btn-row {
+  display: flex;
+  gap: 0.7rem;
+  margin-bottom: 1.2rem;
+  width: 100%;
+  justify-content: center;
+}
+button {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(59,130,246,0.07);
+  transition: background 0.18s;
+}
+button:hover, button:focus {
+  background: #2563eb;
+}
+.result-box {
+  margin-top: 1.2rem;
+  min-height: 2.2rem;
+  width: 100%;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 0.7rem 0;
+  letter-spacing: 0.2px;
+  transition: background 0.2s, color 0.2s;
+  background: #f9fafb;
+  border: 1.5px solid #e5e7eb;
+  display: none;
+}
+.result-spam {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.result-ham {
+  color: #16a34a;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+@media (max-width: 500px) {
+  .container {
+    padding: 1.2rem 0.5rem 1.5rem 0.5rem;
+    max-width: 98vw;
+  }
+  .math-box {
+    font-size: 0.97rem;
+    padding: 0.7rem 0.7rem;
+  }
+}
